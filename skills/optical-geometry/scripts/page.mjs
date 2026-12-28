@@ -27,13 +27,23 @@ export const READ = (selector) => {
     return `${el.tagName.toLowerCase()}${say ? ` “${short(say.replace(/\s+/g, " "))}”` : typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/)[0] : ""}`;
   };
   const metrics = (st) => { pen.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; const h = pen.measureText("H"); return { up: h.fontBoundingBoxAscent, cap: h.actualBoundingBoxAscent }; };
+  // A page can be drawn larger than its numbers say (transform: scale).
+  const zoom = (el) => { let k = 1; for (let up = el; up; up = up.parentElement) { const st = getComputedStyle(up), m = st.transform === "none" ? null : new DOMMatrix(st.transform); k *= (m ? Math.hypot(m.a, m.b) : 1) * (parseFloat(st.scale) || 1) * (parseFloat(st.zoom) || 1); } return k; };
+  /** Where a drawing has its weight: the middle of all its ink, found by asking the drawing itself, point by point. */
+  const weight = (shapes, q) => {
+    let n = 0, sx = 0, sy = 0; const step = Math.max(q.w, q.h) / 40;
+    const asks = shapes.filter((k) => k.isPointInFill).map((k) => { const st = getComputedStyle(k); return [k, k.getScreenCTM().inverse(), st.fill !== "none", st.stroke !== "none"]; });
+    for (let y = q.y + step / 2; y < q.y + q.h; y += step) for (let x = q.x + step / 2; x < q.x + q.w; x += step)
+      if (asks.some(([k, m, fill, stroke]) => { const at = new DOMPoint(x, y).matrixTransform(m); return (fill && k.isPointInFill(at)) || (stroke && k.isPointInStroke(at)); })) { n++; sx += x; sy += y; }
+    return n ? { wx: sx / n - zero.x, wy: sy / n - zero.y } : {};
+  };
   const add = (el, p) => {
     let up = el; const from = p.kind === "words" ? el : el.parentElement;
     for (up = from; up && !owner.has(up); up = up.parentElement);
     p.in = up && root.contains(up) ? owner.get(up) : null; p.n = pieces.length; pieces.push(p); return p.n;
   };
-  const walk = (el) => {
-    const st = getComputedStyle(el);
+  const walk = (el, seen = 1) => {
+    const st = getComputedStyle(el); seen *= +st.opacity;
     if (st.display === "none" || st.visibility === "hidden" || +st.opacity === 0) return;
     if (/^(defs|clippath|mask|lineargradient|radialgradient|filter|style|script|title|desc|symbol|noscript)$/i.test(el.tagName)) return;
     const svg = el instanceof SVGElement && el.ownerSVGElement;
@@ -46,40 +56,41 @@ export const READ = (selector) => {
         const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]), r = new DOMRect(Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
         const radius = el.tagName === "rect" ? Math.min(el.rx.baseVal.value || el.ry.baseVal.value, b.width / 2, b.height / 2) * k : /circle|ellipse/.test(el.tagName) ? Math.min(r.width, r.height) / 2 : null;
         const solid = /^(rect|circle|ellipse)$/.test(el.tagName) && st.fill !== "none";
-        const fill = st.fill.startsWith("url") ? null : rgba(st.fill); if (fill) fill[3] *= +st.fillOpacity * +st.opacity;
-        const n = add(el, { name: label(el), kind: solid ? "shape" : "icon", ...box(r), r: radius, fill: solid ? fill : undefined });
+        const fill = st.fill.startsWith("url") ? null : rgba(st.fill); if (fill) fill[3] *= +st.fillOpacity * seen;
+        const n = add(el, { name: label(el), kind: solid ? "shape" : "icon", ...box(r), r: radius, fill: solid ? fill : undefined, ...(solid || r.width > 48 || r.height > 48 ? {} : weight([el], { x: r.x, y: r.y, w: r.width, h: r.height })) });
         // An SVG has no boxes in boxes: a shape lies in the smallest painted shape before it that goes all round it.
         const p = pieces[n], round = pieces.slice(0, n).filter((o) => o.kind === "shape" && o.x <= p.x + .01 && o.y <= p.y + .01 && o.x + o.w >= p.x + p.w - .01 && o.y + o.h >= p.y + p.h - .01 && o.w * o.h > p.w * p.h);
         if (round.length) p.in = round.reduce((a, o) => (o.w * o.h <= a.w * a.h ? o : a)).n;
       }
       if (el.tagName === "text" && el.textContent.trim()) {
         const k = el.getScreenCTM(), size = Math.hypot(k.a, k.b), f = metrics(st), at = el.getStartPositionOfChar(0), base = k.b * at.x + k.d * at.y + k.f - zero.y, r = box(el.getBoundingClientRect());
-        const ink = rgba(st.fill.startsWith("url") ? "#000" : st.fill); ink[3] *= +st.fillOpacity * +st.opacity;
+        const ink = rgba(st.fill.startsWith("url") ? "#000" : st.fill); ink[3] *= +st.fillOpacity * seen;
         const p = pieces[add(el, { name: `“${short(el.textContent.trim())}”`, kind: "words", ...r, base, cap: f.cap * size, size: parseFloat(st.fontSize) * size, ink })];
         const round = pieces.filter((o) => o.kind === "shape" && o.x <= p.x && o.x + o.w >= p.x + p.w && o.y <= p.base - p.cap && o.y + o.h >= p.base);
         p.in = round.length ? round.reduce((a, o) => (o.w * o.h <= a.w * a.h ? o : a)).n : p.in;
         return;
       }
     } else {
-      const r = el.getBoundingClientRect(), bg = rgba(st.backgroundColor), edge = parseFloat(st.borderTopWidth) > 0 && rgba(st.borderTopColor)[3] > 0;
+      const r = el.getBoundingClientRect(), bg = rgba(st.backgroundColor), drawnAt = zoom(el), edge = parseFloat(st.borderTopWidth) > 0 && rgba(st.borderTopColor)[3] > 0;
       const picture = /^(img|video|canvas)$/i.test(el.tagName), drawn = st.backgroundImage !== "none", isSvg = el.tagName.toLowerCase() === "svg";
       if (r.width && r.height && (bg[3] > 0 || edge || picture || drawn)) {
-        const c = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((k) => { const v = st[`border${k}Radius`].split(" ")[0]; return Math.min(v.endsWith("%") ? (parseFloat(v) / 100) * r.width : parseFloat(v) || 0, r.width / 2, r.height / 2); });
+        const c = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((k) => { const v = st[`border${k}Radius`].split(" ")[0]; return Math.min(v.endsWith("%") ? (parseFloat(v) / 100) * r.width : (parseFloat(v) || 0) * drawnAt, r.width / 2, r.height / 2); });
+        bg[3] *= seen;
         owner.set(el, add(el, { name: label(el), kind: "shape", ...box(r), r: c[0], corners: c, fill: drawn || picture ? null : bg, clips: st.overflowX !== "visible" }));
       } else if (isSvg && r.width <= 48 && r.height <= 48) {
         // A small drawing is an icon: its place is that of its ink, not of its box.
-        const ink = [...el.querySelectorAll("path,rect,circle,ellipse,line,polyline,polygon")].map((k) => k.getBoundingClientRect()).filter((k) => k.width || k.height);
-        if (ink.length) { const x = Math.min(...ink.map((k) => k.left)), y = Math.min(...ink.map((k) => k.top)); add(el, { name: label(el), kind: "icon", ...box(new DOMRect(x, y, Math.max(...ink.map((k) => k.right)) - x, Math.max(...ink.map((k) => k.bottom)) - y)) }); }
+        const shapes = [...el.querySelectorAll("path,rect,circle,ellipse,line,polyline,polygon")], ink = shapes.map((k) => k.getBoundingClientRect()).filter((k) => k.width || k.height);
+        if (ink.length) { const x = Math.min(...ink.map((k) => k.left)), y = Math.min(...ink.map((k) => k.top)); add(el, { name: label(el), kind: "icon", ...box(new DOMRect(x, y, Math.max(...ink.map((k) => k.right)) - x, Math.max(...ink.map((k) => k.bottom)) - y)), ...weight(shapes, { x, y, w: Math.max(...ink.map((k) => k.right)) - x, h: Math.max(...ink.map((k) => k.bottom)) - y }) }); }
         return;
       }
     }
     for (const kid of el.childNodes) {
-      if (kid.nodeType === 1) walk(kid);
+      if (kid.nodeType === 1) walk(kid, seen);
       else if (kid.nodeType === 3 && kid.data.trim() && !svg) {
         const range = document.createRange(); range.selectNodeContents(kid);
         const rows = [...range.getClientRects()].filter((q) => q.width > 0); if (!rows.length) continue;
-        const f = metrics(st), r = rows[0];
-        add(el, { name: `“${short(kid.data.trim().replace(/\s+/g, " "))}”`, kind: "words", ...box(r), base: r.top + (r.height ? f.up : 0) - zero.y, cap: f.cap, size: parseFloat(st.fontSize), ink: rgba(st.color), rows: rows.length });
+        const f = metrics(st), r = rows[0], ink = rgba(st.color), k = zoom(el); ink[3] *= seen;
+        add(el, { name: `“${short(kid.data.trim().replace(/\s+/g, " "))}”`, kind: "words", ...box(r), base: r.top + f.up * k - zero.y, cap: f.cap * k, size: parseFloat(st.fontSize) * k, ink, rows: rows.length });
       }
     }
   };
@@ -121,7 +132,7 @@ export const judge = ({ pieces, ground: behind }, limit = 0.5) => {
     if (!o || o.kind !== "shape") continue;
     const l = p.x - o.x, t = p.y - o.y, r = o.x + o.w - p.x - p.w, b = o.y + o.h - p.y - p.h;
     const cut = o.clips && Math.min(l, t, r, b) <= 0.5; // the shape round it cuts its corners
-    if (p.kind === "shape" && p.r !== null && o.r > 0 && !cut) {
+    if (p.kind === "shape" && p.r !== null && Math.max(...(o.corners ?? [o.r])) > 0 && !cut) {
       const capsule = Math.abs(o.r - o.h / 2) < 0.6 && o.w > o.h * 1.2 && p.h < o.h - 1;
       const side = Math.min(l, r), end = l <= r ? "left" : "right";
       if (capsule && p.w < o.w / 2 && side < o.r) { // nests in the end of a capsule: one inset all round
@@ -129,17 +140,33 @@ export const judge = ({ pieces, ground: behind }, limit = 0.5) => {
         if (Math.abs(side - want) > limit) say(side - want, `${p.name} in ${o.name}: ${num(side)} from the ${end} end, ${num(t)} above and ${num(b)} below, should be one number`);
         if (Math.abs(t - b) / 2 > limit) say((t - b) / 2, `${p.name} in ${o.name}: sits ${num(Math.abs(t - b) / 2)} too ${t > b ? "low" : "high"}`);
       } else {
-        const v = Math.min(t, b), inset = side;
-        if (side < o.r && v < o.r && side >= 0 && v >= 0) { // in the reach of a corner
+        const v = Math.min(t, b), reach = Math.max(...(o.corners ?? [o.r]));
+        if (side < reach && v < reach && side >= 0 && v >= 0) { // in the reach of a corner
           if (Math.abs(side - v) > limit && Math.abs(side - v) < NEAR) say(side - v, `${p.name} in ${o.name}: ${num(side)} from the side, ${num(v)} from the ${t < b ? "top" : "bottom"}, should be one number`);
-          const want = Math.min(Math.max(0, o.r - inset), p.w / 2, p.h / 2);
-          if (Math.abs(want - p.r) > limit) say(want - p.r, `${p.name} in ${o.name}: corner ${num(p.r)}, should be ${num(want)} (${num(o.r)} minus ${num(inset)}${want < o.r - inset - 0.01 ? ", at most half its height" : ""})`);
-          else if (Math.abs(o.r - inset - p.r) > limit && p.r >= p.h / 2 - 0.1) say(o.r - inset - p.r, `${o.name}: corner ${num(o.r)} round ${p.name}, should be ${num(p.r + inset)} (${num(p.r)} plus ${num(inset)})`);
+          const mine = p.corners ?? Array(4).fill(p.r), outer = o.corners ?? Array(4).fill(o.r), half = Math.min(p.w, p.h) / 2, told = new Set();
+          [[l, t, "top left"], [r, t, "top right"], [r, b, "bottom right"], [l, b, "bottom left"]].forEach(([dx, dy, where], i) => {
+            if (dx >= outer[i] || dy >= outer[i] || dx < 0 || dy < 0) return;
+            const step = Math.min(dx, dy), ideal = Math.max(0, outer[i] - step), want = Math.min(ideal, half), off = Math.abs(want - mine[i]), capped = ideal - half > limit;
+            // As round as it can get and still not on the outer curve's centre: then the outer curve has to come to it.
+            const both = capped ? `, and ${o.name} should be ${num(half + step)} instead of ${num(outer[i])}: ${num(half)} plus ${num(step)}, or the centres don't meet` : "";
+            const text = off > limit ? `corner ${num(mine[i])}, should be ${num(want)}${capped ? ` (half its height)${both}` : ` (${num(outer[i])} minus ${num(step)})`}` : capped ? `is as round as it can be${both}` : "";
+            if (!text || told.has(text)) return; told.add(text);
+            const all = new Set(mine).size === 1 && new Set(outer).size === 1;
+            say(Math.max(off, capped ? ideal - half : 0), `${p.name} in ${o.name}${all ? "" : `, ${where}`}: ${text}`);
+          });
         }
       }
     }
-    if (p.kind !== "shape" && o.h <= 64) { const off = middle(p) - middle(o); if (Math.abs(off) > limit && Math.abs(off) < NEAR) say(off, `${p.name} in ${o.name}: sits ${num(Math.abs(off))} too ${off > 0 ? "low" : "high"}`); }
-    if (p.kind === "icon" && p.w > 4) see.push(`${p.name} in ${o.name}: whether it looks centred`);
+    // An icon alone in its shape. One that points somewhere (play, send) has its weight off the middle of its box; the eye
+    // takes a place between the two, from half of the way to all of it.
+    const alone = p.kind === "icon" && p.wx !== undefined && o.w <= 64 && o.h <= 64 && !pieces.some((k) => k !== p && k.in === p.in);
+    if (alone) for (const [way, at, size, w, from, whole] of [["across", p.x, p.w, p.wx, o.x, o.w], ["down", p.y, p.h, p.wy, o.y, o.h]]) {
+      const boxed = at + size / 2 - from - whole / 2, lean = w - at - size / 2, points = Math.abs(lean) > size * 0.08;
+      const off = points ? boxed + lean * 0.75 : boxed, slack = points ? Math.max(limit, Math.abs(lean) / 4 + 0.1) : limit;
+      if (Math.abs(off) > slack) say(off, `${p.name} in ${o.name}: ${num(Math.abs(off))} too far ${way === "across" ? (off > 0 ? "right" : "left") : off > 0 ? "down" : "up"}${points ? ", by its weight and not its box" : ""}`);
+    }
+    else if (p.kind !== "shape" && o.h <= 64) { const off = middle(p) - middle(o); if (Math.abs(off) > limit && Math.abs(off) < NEAR) say(off, `${p.name} in ${o.name}: sits ${num(Math.abs(off))} too ${off > 0 ? "low" : "high"}`); }
+    if (p.kind === "icon" && p.w > 4 && !alone) see.push(`${p.name} in ${o.name}: whether it looks centred`);
   }
   // Lines: what lies in one surface shares its edges, or keeps clear of them.
   for (const o of [undefined, ...pieces.filter((p) => p.kind === "shape")]) {
@@ -166,7 +193,7 @@ export const judge = ({ pieces, ground: behind }, limit = 0.5) => {
       for (const k of icons) { const off = middle(k) - middle(q[0]); if (Math.abs(off) > limit && Math.abs(off) < NEAR && Math.min(...q.map((p) => Math.abs(p.x - k.x - k.w))) < 40) say(off, `${k.name} beside ${q[0].name}: ${num(Math.abs(off))} too ${off > 0 ? "low" : "high"}`); }
     }
     const steps = rows.map((q) => q[0]).filter((p) => Math.abs(p.x - rows[0][0].x) < 400);
-    for (let i = 0; i + 2 < steps.length; i++) { const a = steps[i + 1].base - steps[i].base, b = steps[i + 2].base - steps[i + 1].base; if (Math.abs(a - b) > limit && Math.abs(a - b) < NEAR) say(a - b, `rows ${steps.slice(i, i + 3).map((p) => p.name).join(", ")}: ${num(a)} then ${num(b)} apart, should be one distance`); }
+    for (let i = 0; i + 2 < steps.length; i++) { const a = steps[i + 1].base - steps[i].base, b = steps[i + 2].base - steps[i + 1].base; if (Math.abs(a - b) > limit && Math.abs(a - b) < NEAR) say(a - b, `rows ${steps.slice(i, i + 3).map((p) => p.name).join(", ")}: ${num(a)} then ${num(b)} apart, should be one distance${Math.max(a, b) > Math.min(a, b) * 1.15 ? ", or at least 1.5 times as far if a new group begins" : ""}`); }
   }
   faults.sort((a, b) => b.off - a.off);
   return { faults, see: [...new Set(see)] };

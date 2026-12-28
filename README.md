@@ -20,13 +20,13 @@ instead of offering you a new design.
 ### It reads the code first
 
 Your agent gets the exact numbers from the running page or the SVG: every box, corner, word and colour. Then it checks a
-picture at 8 times the size, for what only shows once it's drawn, like a play triangle that looks off centre.
+picture at 8 times the size, for what only shows once it's drawn, like words over a gradient.
 
 ```
 $ node scripts/page.mjs http://localhost:3000 --in ".card"
 
 Off by more than 0.5:
-       8  button “Book trip” in div.card: corner 12, should be 20 (30 minus 8, at most half its height)
+       8  button “Book trip” in div.card: corner 12, should be 20 (half its height), and div.card should be 28 instead of 30: 20 plus 8, or the centres don't meet
        6  rows “Flight”, “Hotel”, “Dinner”: 31 then 25 apart, should be one distance
        5  left edge of “Flight” 52, “Dinner” 52, “Hotel” 57: 5 apart, should be one line
        5  right edge of “€210” 295, “€128” 300, “€64” 300: 5 apart, should be one line

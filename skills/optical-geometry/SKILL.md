@@ -16,6 +16,8 @@ where it is, and only then talk about a new design.
 1. **Curves share a centre.** A rounded shape inside another: inner radius = outer radius − inset. A 16 high badge in a
    24 high capsule sits 4 in, and 12 − 4 = 8 is its radius. If the inset is larger than the outer radius, the inner
    shape is not in the corner's reach: take the design's own small radius.
+   An inner shape can't be rounder than half its height. When it is as round as it can get, the outer curve comes to it:
+   outer = inner + inset. A 40 high button 8 in is 20 round, so its card is 28, not 30.
 2. **Equal insets where a shape nests in an end or a corner.** Left, top and bottom are one number.
 3. **Pieces hug their content.** Forced to one width, short content floats in the middle and rule 1 breaks. Equal
    widths are right only when nothing nests in the ends and the row is meant to fill its container.
@@ -76,7 +78,7 @@ The script works by rules and doesn't know what is meant. Drop what is on purpos
 
 ### 2. Check it in a picture
 
-Some things only show once they are drawn: whether an icon or a triangle looks centred, a gradient behind words, a half
+Some things only show once they are drawn: whether an icon beside words looks right, a gradient behind words, a half
 point lost to rounding, a shadow. The script lists them under "Only a picture can tell". When you can't reach the code,
 the picture is all there is: then measure everything in it, and say so.
 
@@ -211,3 +213,4 @@ measured; do not round a fault away.
 `python3 examples/make-panel.py` does the same for a panel with rows (rules 10 to 15): `examples/panel-bad.json`,
 `examples/panel-good.json`, [examples/panel-pair.png](examples/panel-pair.png).
 `examples/card-off.html` and `examples/card-off.svg` are one card with five faults, for `page.mjs`; `card-right` has none.
+`node examples/check.mjs` tries `page.mjs` on these and on small cards with a known answer.
