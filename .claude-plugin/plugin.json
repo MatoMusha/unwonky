@@ -1,7 +1,7 @@
 {
   "name": "unwonky",
-  "description": "Skills that fix what looks off in an interface. First one: optical-geometry, which measures curves, insets, gaps and alignment at 8 times the size and fixes them in place.",
-  "version": "0.1.0",
+  "description": "Skills that fix what looks off in an interface. First one: optical-geometry, which reads curves, insets, gaps and alignment from the code or the SVG, checks them in a picture and fixes them in place.",
+  "version": "0.2.0",
   "author": { "name": "Matias Musha" },
   "homepage": "https://github.com/MatoMusha/unwonky",
   "repository": "https://github.com/MatoMusha/unwonky",

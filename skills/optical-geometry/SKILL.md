@@ -1,6 +1,6 @@
 ---
 name: optical-geometry
-description: Measures a visual component at 8 times its size and makes its curves, insets, gaps, alignment, grouping and contrast exact, in place; also finds what jumps between two states. Use when building or changing any visual component or screen (button, badge, pill, card, toolbar, menu, dialog, settings page), before calling it finished, or when someone says it looks off, ugly, uneven, messy, unbalanced or cheap, "the spacing is wrong", "it's not aligned" or "it jumps".
+description: Reads the exact numbers of a visual component from its code or SVG, checks them in a picture at 8 times the size, and makes its curves, insets, gaps, alignment, grouping and contrast exact, in place; also finds what jumps between two states. Use when building or changing any visual component or screen (button, badge, pill, card, toolbar, menu, dialog, settings page), before calling it finished, or when someone says it looks off, ugly, uneven, messy, unbalanced or cheap, "the spacing is wrong", "it's not aligned" or "it jumps".
 ---
 
 # Optical geometry
@@ -52,9 +52,35 @@ The project's own design rules come first. If one of these contradicts them, say
 
 ## Steps
 
-### 1. Take the real picture
+### 1. Read the numbers where they are exact
 
-From the running product, at 2 pixels a point or more: a simulator, a browser at device scale 2, a component gallery, a
+Start with the code, not with a picture. The code and the SVG hold the numbers themselves; a picture only shows them rounded
+to pixels.
+
+- **A page or an SVG:** run it in its real state and let the script read every box, corner, word and colour, and say what
+  is off. Words are placed by the line they stand on and their capitals, not by their box.
+
+  ```
+  node scripts/page.mjs http://localhost:3000/cart --in ".card"
+  node scripts/page.mjs icon-button.svg
+  ```
+
+  It needs Node 22 and Chrome. With your own browser tool, run the function `READ` from the same file inside the page.
+- **Figma:** the frame's own numbers (place, size, corner radius, padding, gap) through the Figma tools you have. For a drawing,
+  export it as SVG and give it to the script.
+- **An app:** the layout numbers in its code, and the frames in its accessibility tree.
+
+Apply the rules to these numbers. Then find the line of code that sets each wrong one: that is where the fix goes.
+
+The script works by rules and doesn't know what is meant. Drop what is on purpose, and say that you did.
+
+### 2. Check it in a picture
+
+Some things only show once they are drawn: whether an icon or a triangle looks centred, a gradient behind words, a half
+point lost to rounding, a shadow. The script lists them under "Only a picture can tell". When you can't reach the code,
+the picture is all there is: then measure everything in it, and say so.
+
+Take it from the running product, at 2 pixels a point or more: a simulator, a browser at device scale 2, a component gallery, a
 test build. Not a mock-up and not a phone photo. Take the state the person complained about, in light and dark.
 For rule 14 take each state in turn; for 16 the shortest and the longest content. If no picture can be made, read the numbers in the code, and say that they were read and not measured.
 
@@ -67,7 +93,7 @@ Take it yourself; don't ask the person for a screenshot when you can reach the i
   the picture larger than the frame. Compare with the sizes Figma itself gives.
 - **An app:** its simulator, or a screenshot of the running window.
 
-### 2. Enlarge and look
+### 3. Enlarge and look
 
 ```
 python3 scripts/geometry.py ruler PICTURE.png --scale 2 --box 20,10,240,90 -o ruler.png
@@ -85,9 +111,9 @@ python3 scripts/geometry.py states STATE-A.png STATE-B.png --scale 2 -o states.p
 
 `lines` numbers every piece, counts the left edges, icon columns and right edges, and lists near misses. `states` says
 which pieces stay, move (how far) or change. Both are for finding: look at the picture, drop what is meant that way, and
-measure the rest in step 3. Leave drawings and photos out with `--box`; their strokes count as pieces.
+measure the rest in step 4. Leave drawings and photos out with `--box`; their strokes count as pieces.
 
-### 3. Measure
+### 4. Measure what only the picture shows
 
 Write a spec next to the picture ([examples/before.json](examples/before.json)):
 
@@ -133,20 +159,20 @@ code: compare them with each other, not with the code. Words with a descender (g
 of words `"limit": 1.25`, or compare the same letter. A contrast near its limit: take the colour from the code, thin
 strokes read a little low and a sharpened picture too high.
 
-### 4. Table: today against the rule
+### 5. Table: today against the rule
 
 One line per fault: what, today, the rule's number, the difference, the likely cause in the code. Under 0.25 points is
 right. Separate a cause (all pieces get the widest one's width) from its symptoms (three wrong insets).
 
-### 5. Fix the geometry in place
+### 6. Fix the geometry in place
 
 Same position, same colours, same words, same idea. Change only the numbers, and as few as possible. Prefer computed
 values to written ones: `radius = outer - inset`, never a second literal. Then the product's largest text size, its
 longest language and the dark look.
 
-### 6. Show today beside new
+### 7. Show today beside new
 
-Measure the new picture with the same spec, then:
+Read the numbers again with the same command. Measure the new picture with the same spec, then:
 
 ```
 python3 scripts/geometry.py pair today.png new.png -o pair.png
@@ -163,10 +189,11 @@ python3 scripts/report.py before.json after.json --title "Save button" -o report
 Show the pair at 8 times, then both at true size. At true size it must look like the same thing, done right. Only now, and
 only if asked or if the geometry can't save it, offer another design, clearly apart from the fix.
 
-### 7. Turn the rule into a check
+### 8. Turn the rule into a check
 
 The same fault comes back unless something fails when it does. Take the cheapest that catches it:
 
+- **The page itself:** run `page.mjs` with `--json` on the component and fail when `faults` isn't empty.
 - **Unit test:** arithmetic on layout numbers (radius = outer − inset; gap A = gap B; whole points), for every size.
 - **Lint:** a pattern in the code (a literal radius inside a nested shape; pieces stretched to the widest).
 - **Picture test:** what only shows when drawn (a half point lost to rounding, a letter's optical middle). Run `measure`
@@ -183,3 +210,4 @@ measured; do not round a fault away.
 `examples/before.json` and `examples/after.json`; [examples/pair.png](examples/pair.png) is the result.
 `python3 examples/make-panel.py` does the same for a panel with rows (rules 10 to 15): `examples/panel-bad.json`,
 `examples/panel-good.json`, [examples/panel-pair.png](examples/panel-pair.png).
+`examples/card-off.html` and `examples/card-off.svg` are one card with five faults, for `page.mjs`; `card-right` has none.

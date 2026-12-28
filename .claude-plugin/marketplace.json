@@ -6,7 +6,7 @@
     {
       "name": "unwonky",
       "source": "./",
-      "description": "Measures curves, insets, gaps and alignment at 8 times the size and fixes them in place.",
+      "description": "Reads curves, insets, gaps and alignment from the code or the SVG, checks them in a picture and fixes them in place.",
       "license": "MIT"
     }
   ]

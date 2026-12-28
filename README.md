@@ -17,7 +17,24 @@ instead of offering you a new design.
 | **States** | what stays on screen doesn't jump when something else changes |
 | **Contrast** | words and symbols can be read on what is really behind them |
 
-It works from a picture, and your agent takes that picture itself: from localhost, a Figma frame or a running app.
+### It reads the code first
+
+Your agent gets the exact numbers from the running page or the SVG: every box, corner, word and colour. Then it checks a
+picture at 8 times the size, for what only shows once it's drawn, like a play triangle that looks off centre.
+
+```
+$ node scripts/page.mjs http://localhost:3000 --in ".card"
+
+Off by more than 0.5:
+       8  button “Book trip” in div.card: corner 12, should be 20 (30 minus 8, at most half its height)
+       6  rows “Flight”, “Hotel”, “Dinner”: 31 then 25 apart, should be one distance
+       5  left edge of “Flight” 52, “Dinner” 52, “Hotel” 57: 5 apart, should be one line
+       5  right edge of “€210” 295, “€128” 300, “€64” 300: 5 apart, should be one line
+    1.03  “14 to 16 March”: contrast 3.47 to 1, should be 4.5
+```
+
+For Figma it uses the frame's own numbers, and for an app the layout in its code. If there is no code to read, the picture
+alone works too.
 
 ### See what changed
 
@@ -41,7 +58,7 @@ In other agents that read `SKILL.md` files:
 npx skills add MatoMusha/unwonky
 ```
 
-The measuring scripts need Python 3.9 or later and Pillow: `pip install pillow`
+Reading the code needs Node 22 and Chrome. The picture check needs Python 3.9 or later and Pillow: `pip install pillow`
 
 ## Use
 
