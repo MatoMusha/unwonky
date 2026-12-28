@@ -2,7 +2,8 @@
 
 # unwonky
 
-Skills for coding agents that fix what looks off in an interface. The first one is **optical-geometry**. More will follow.
+Skills for coding agents that fix what looks off in an interface. **optical-geometry** makes one piece
+exact, **spacing** gives the pieces distances that say what belongs together.
 
 ## optical-geometry
 
@@ -43,6 +44,27 @@ and by how much. It's one file you can open or send.
 
 <p align="center"><img src="media/report.gif" width="880" alt="The comparison page: a slider moves between today and new, with the measured guides on top"></p>
 
+## spacing
+
+When a screen feels cramped or monotonous, more air rarely helps. Usually the distances don't say what belongs together. This skill
+has a distance for each pair of elements (label and field, icon and word, title and body, card and page edge), and a script that
+finds those that say something else than is meant.
+
+<p align="center"><img src="media/spacing.png" width="880" alt="A form whose labels stand nearer to the field above, and the same form with right distances; every distance is a bar in the colour of its meaning"></p>
+
+```
+$ node scripts/spacing.mjs form.html --draw rhythm.png
+
+Doesn't fit its meaning, what matters most first:
+   1  reads wrong     “Team” and “City”: 13 (4 in the code) between the two groups, 35 inside them; they merge.
+   2  reads wrong     “Name” and “Email”: 9 (4 in the code) between the two groups, 15 inside them; they merge.
+   …
+   4  cramped or lost label “City”: 35 from its field, should be 8 to 14
+```
+
+The numbers come from comparing Apple, Material, Carbon, Polaris, Fluent, Atlassian and Primer. Each is marked: agreed, common, or our own pick.
+Your project's own scale comes first.
+
 ## Install
 
 In Claude Code:
@@ -72,6 +94,8 @@ To try the comparison page without an agent:
 cd skills/optical-geometry
 python3 scripts/report.py examples/before.json examples/after.json -o report.html
 ```
+
+> The settings page feels cramped and I can't tell what belongs together. Check the distances and fix them.
 
 ## Licence
 
