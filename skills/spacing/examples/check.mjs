@@ -9,7 +9,7 @@ const here = path.dirname(new URL(import.meta.url).pathname), dir = fs.mkdtempSy
 const screens = {
   settings: [/title “Privacy”: 20.*reads as the end of the part above/, /icon and .*2\.3 apart/, /title of 16.*“Privacy”: 35, but 27/],
   card: [/sides need more.*1 more like it/, /7 from its edge to the words, but 20/, /only 3 apart/, /“Room” to “Breakfast”|“Breakfast” to “City tax”/],
-  form: [/“Team” and “City”.*they merge/, /“Name” and “Email”: 9 \(4 in the code\).*they merge/, /“Email” and “Team”.*they merge/, /label “City”: 35 from its field/],
+  form: [/“Team” and “City”.*they merge/, /“Name” and “Email”: 4 \(9 as seen\).*they merge/, /“Email” and “Team”.*they merge/, /label “City”: 35 from its field/],
   list: [/“Lena Ortiz” and “Tom Berger”.*they merge.*2 more/, /“People”: 6 from the window/],
   chat: [/they merge/, /words are 4 from the side/],
 };

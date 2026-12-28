@@ -25,17 +25,17 @@ const screens = {
     off: `.card{padding:7px}.card li:nth-child(3){margin-top:16px}.do{gap:3px}.do button{padding:0 5px}`,
   },
   form: {
-    css: `main{width:480px;padding:32px}form{margin-top:32px}.f+.f{margin-top:24px}label{display:block;margin-bottom:6px}.f small{margin-top:6px}.do{display:flex;gap:8px;margin-top:32px}`,
+    css: `main{width:480px;padding:32px}form{margin-top:32px}.f+.f{margin-top:24px}label{display:block;margin-bottom:8px}.f small{margin-top:4px}.do{display:flex;gap:8px;margin-top:32px}`,
     html: `<main><h1>Create an account</h1><form>${[["name", "Name", "text", ""], ["mail", "Email", "email", "We only write when something needs you."], ["team", "Team", "text", "You can change it later."], ["city", "City", "text", ""]].map(([id, l, t, h]) => `<div class="f"><label for="${id}">${l}</label><input id="${id}" type="${t}"${h ? ` aria-describedby="${id}-h"` : ""}>${h ? `<small id="${id}-h">${h}</small>` : ""}</div>`).join("")}<div class="do"><button class="main">Create account</button><button>Cancel</button></div></form></main>`,
-    off: `.f+.f{margin-top:4px}label{margin-bottom:10px}.f:nth-child(4) label{margin-bottom:30px}`,
+    off: `.f+.f{margin-top:4px}label{margin-bottom:12px}.f:nth-child(4) label{margin-bottom:30px}`,
   },
   list: {
-    css: `main{width:520px;padding:32px 24px}h1{margin-bottom:24px}.p{display:flex;gap:12px;align-items:center}.p+.p{margin-top:20px}.a{width:36px;height:36px;border-radius:18px;background:var(--pane)}.p div{flex:1}time{font-size:12px;color:var(--quiet)}.p small{margin-top:2px}`,
+    css: `main{width:520px;padding:32px 24px}h1{margin-bottom:24px}.p{display:flex;gap:12px;align-items:center}.p+.p{margin-top:20px}.a{width:36px;height:36px;border-radius:18px;background:var(--pane)}.p div{flex:1}time{font-size:12px;color:var(--quiet)}.p small{margin-top:0}`,
     html: `<main><h1>People</h1>${[["Lena Ortiz", "Sent the drawings", "09:12"], ["Tom Berger", "Will be late on Friday", "08:40"], ["Ida Holm", "Asked for the invoice", "Mon"], ["Sam Reed", "Shared a folder", "Sun"]].map(([a, b, c]) => `<div class="p"><i class="a"></i><div><p>${a}</p><small>${b}</small></div><time>${c}</time></div>`).join("")}</main>`,
     off: `main{padding-left:6px}.p{display:block}.a,time{display:none}.p small{margin-top:12px}.p+.p{margin-top:8px}`,
   },
   chat: {
-    css: `main{width:560px;padding:24px}.m{max-width:360px;background:var(--pane);border-radius:16px;padding:10px 14px}.m+.m{margin-top:4px}.me{margin-left:auto;background:var(--main);color:var(--on);width:fit-content}.t{margin-top:24px}h2{margin-bottom:16px}.w{display:flex;gap:8px;margin-top:32px}.w input{flex:1}`,
+    css: `main{width:560px;padding:24px}.m{max-width:360px;background:var(--pane);border-radius:16px;padding:8px 12px}.m+.m{margin-top:4px}.me{margin-left:auto;background:var(--main);color:var(--on);width:fit-content}.t{margin-top:24px}h2{margin-bottom:16px}.w{display:flex;gap:8px;margin-top:32px}.w input{flex:1}`,
     html: `<main><h2>Ida Holm</h2><div class="t"><p class="m">Is the hall free on Saturday?</p><p class="m">We need it from ten until four, with forty chairs.</p></div><div class="t"><p class="m me">Yes, all day.</p><p class="m me">I can put the chairs out on Friday.</p></div><div class="t"><p class="m">Perfect, thank you.</p><p class="m">See you then!</p></div><div class="w"><input type="text" aria-label="Message" placeholder="Message"><button class="main">Send</button></div></main>`,
     off: `.m{padding:10px 4px}.t{margin-top:14px}.m+.m{margin-top:14px}`,
   },

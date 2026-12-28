@@ -14,11 +14,15 @@ project has none, and say so. Keep the design: same pieces, same order, same col
 
 Curves, insets in corners, alignment and contrast are the job of the skill `optical-geometry`.
 
+**On 4, unless the project says otherwise.** Take every distance and every row's height as a multiple of 4: fewer numbers to
+know, one step always looks different from the next, and rows land on one rhythm. If the project has a grid of 4 or 8, a 6, 10
+or 14 in it is a find. Say and write numbers as they are in the code, box to box; keep what is measured for judging.
+
 ## The rules
 
 1. **Nearer means together.** The space round a group is at least 1.5 times the space inside it; under 1.2 the groups
-   merge. *Measure:* the gap between two groups against the largest gap inside them. *Right:* label to field 6, field to
-   the next label 24. *Wrong:* 10 and 4. *Doesn't hold:* where a fill or a line already does the grouping; rows of a
+   merge. *Measure:* the gap between two groups against the largest gap inside them. *Right:* label to field 8, field to
+   the next label 24. *Wrong:* 12 and 4. *Doesn't hold:* where a fill or a line already does the grouping; rows of a
    nested list.
 2. **A title stands nearer to what it names.** Above it at least 1.5 times what is below it, and its own line nearer than
    any part under it is to the next. *Why:* in the middle it could belong to either. *Right:* 32 above, 12 below.
@@ -55,23 +59,23 @@ say this. *Common*: several do, others differ. *Ours*: our pick. Sources and whe
 | Between | Dense | Normal | Airy | As a rule | |
 |---|---|---|---|---|---|
 | **Inside one thing** | | | | | |
-| icon and its word | 4 | 6 to 8 | 8 | half of T | agreed |
-| badge, dot or shortcut and its word | 4 | 6 | 8 | half of T | ours |
-| word and word, word and time in a row | 6 | 8 | 12 | T/2 or more, more than a space | ours |
+| icon and its word | 4 | 8 | 8 | half of T | agreed |
+| badge, dot or shortcut and its word | 4 | 8 | 8 | half of T | ours |
+| word and word, word and time in a row | 8 | 8 | 12 | T/2 or more, more than a space | ours |
 | round picture and its words | 8 | 12 | 16 | a third of the picture | common |
-| checkbox and its word | 6 | 8 | 12 | as icon and word | ours |
+| checkbox and its word | 4 | 8 | 12 | as icon and word | ours |
 | **Pairs** | | | | | |
-| title and its own line | 0 | 2 to 4 | 4 to 8 | the smallest step | common |
+| title and its own line | 0 | 4 (0 in a row) | 4 to 8 | the smallest step | common |
 | title and body text | 4 | 8 | 16 | less than any gap below it | differs |
 | label and field | 4 | 4 to 8 | 8 | a third to half of T | agreed |
-| field and its help or error | 4 | 4 | 6 | not more than label to field | agreed |
+| field and its help or error | 4 | 4 | 8 | not more than label to field | agreed |
 | picture and caption | 4 | 8 | 12 | half of T | ours |
 | **Things of one kind** | | | | | |
 | paragraph and paragraph | T/2 | 3/4 T | T | less than a blank line, more than the line gap | ours |
 | list rows of one line (step) | 24 to 28 | 32 to 40 | 48 | at least the press area | ours |
 | list rows of two lines | 8 | 12 to 16 | 20 | 1.5 times the gap in the row | ours |
 | field and field | 16 | 24 | 32 | 3 times label to field | differs |
-| button and button | 6 | 8 | 12 | one number everywhere | agreed |
+| button and button | 4 | 8 | 12 | one number everywhere | agreed |
 | card and card | 8 | 12 to 16 | 24 | not more than the page's margin | differs |
 | table cell, sides / top and bottom | 8 / 4 | 12 / 8 | 16 / 12 | sides more than top | ours |
 | toolbar item and item / group and group | 4 / 12 | 8 / 16 | 8 / 24 | 2 to 3 times | ours |
@@ -88,11 +92,11 @@ say this. *Common*: several do, others differ. *Ours*: our pick. Sources and whe
 | card, up to about 480 wide | 12 | 16 | 20 | at least the gap inside | agreed |
 | dialog, large card | 16 | 24 | 32 | | common |
 | button: words to its side | 8 to 10 | 12 to 16 | 24 | 1.3 to 2 times the top, as seen | differs |
-| filled button nested in a card's corner | 6 | 8 | 12 | card's curve minus the button's | ours |
+| filled button nested in a card's corner | 4 | 8 | 12 | card's curve minus the button's | ours |
 | floating thing to the window's edge | 8 | 16 | 24 | as the page margin | ours |
-| notice to notice | 6 | 8 | 12 | as card to card or less | ours |
+| notice to notice | 4 | 8 | 12 | as card to card or less | ours |
 | menu or popover to what opens it | 4 | 4 to 8 | 8 | near enough to belong | common |
-| sidebar: row to its edge / word in the row | 6 / 6 | 8 / 8 | 12 / 12 | | ours |
+| sidebar: row to its edge / word in the row | 4 / 8 | 8 / 8 | 12 / 12 | | ours |
 
 **Which column.** Dense for tools used all day with a pointer, airy for something seen once. One column for each surface; don't mix.
 **Touch:** press areas 44 (iPhone) or 48 (Android), and 8 between two of them; on a Mac 28, on the web at least 24. If the
@@ -135,8 +139,12 @@ you did. The script judges by rules; on well-made pages about half of what it li
 
 From the first part of the output, or its tokens: which numbers exist, and for what. Then:
 
+- Prefer steps on 4. A 2, 6, 10 or 14 needs a reason that can be seen, written on its line (two round ends facing each other
+  take 6 where straight ones take 8).
+- A name and its line need no gap: give their lines heights of 16, 20 or 24 and they hold themselves apart.
+- Rows touch: the row's height is the rhythm (32 for one line), and only a new group gets space.
 - Keep the steps used most. Join steps closer than 1.25 times to each other (10 into 8 or 12).
-- Six to eight steps are enough: 2, 4, 8, 12, 16, 24, 32, 48. A step under 8 may be 6.
+- Six or seven steps are enough: 4, 8, 12, 16, 24, 32, and 48 for wide pages.
 - Write **one line for each step: what it means**. A step without a meaning goes; a meaning with two steps gets one.
 - Name them by meaning where the project lets you (`pair`, `block`, `edge`), not only by size.
 

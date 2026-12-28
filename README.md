@@ -56,14 +56,14 @@ finds those that say something else than is meant.
 $ node scripts/spacing.mjs form.html --draw rhythm.png
 
 Doesn't fit its meaning, what matters most first:
-   1  reads wrong     “Team” and “City”: 13 (4 in the code) between the two groups, 35 inside them; they merge.
-   2  reads wrong     “Name” and “Email”: 9 (4 in the code) between the two groups, 15 inside them; they merge.
+   1  reads wrong     “Team” and “City”: 4 (13 as seen) between the two groups, 35 inside them; they merge.
+   2  reads wrong     “Name” and “Email”: 4 (9 as seen) between the two groups, 17 inside them; they merge.
    …
    4  cramped or lost label “City”: 35 from its field, should be 8 to 14
 ```
 
 The numbers come from comparing Apple, Material, Carbon, Polaris, Fluent, Atlassian and Primer. Each is marked: agreed, common, or our own pick.
-Your project's own scale comes first.
+It prefers a grid of 4, and your project's own scale comes first.
 
 ## Install
 

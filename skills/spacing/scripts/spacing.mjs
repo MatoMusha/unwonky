@@ -4,8 +4,8 @@
      node spacing.mjs URL-or-FILE [--in ".card"] [--nth 1] [--size 1280x900] [--dark] [--draw OUT.png] [--shot OUT.png] [--json OUT.json]
 
    URL-or-FILE is a page, an .html, an .svg, or the .json that `geometry.py lines picture.png --json` writes for a
-   picture. Distances are as seen: from the line words stand on to the top of the next capitals, from an icon's ink, from a
-   filled shape's edge. Where the code's own gap is another number, that stands beside it. Needs Node 22 and Chrome. */
+   picture. It judges by what is seen: from the line words stand on to the top of the next capitals, from an icon's ink, from a
+   filled shape's edge. It shows the gap in the code first, box to box, where there is one. Needs Node 22 and Chrome. */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -171,7 +171,7 @@ export const judge = ({ tree, width, page, view, flat }) => {
   const between = (a, b) => ({ l: Math.max(Math.min(a.l, b.l), Math.min(Math.max(a.l, b.l), a.r, b.r)), r: Math.min(Math.max(a.r, b.r), Math.max(Math.min(a.r, b.r), a.l, b.l)), t: a.b, b: b.t });
   const put = (meaning, relation, value, a, b, way, code) => { const g = { meaning, relation, value, code, a, b, way, at: way === "down" ? between(a.seen, b.seen) : { l: a.seen.r, r: b.seen.l, t: Math.max(a.seen.t, b.seen.t), b: Math.min(a.seen.b, b.seen.b) } }; gaps.push(g); return g; };
   const ruled = (n, a, b) => a.ruleBelow || b.ruleAbove || n.rules?.some((k) => k.seen.t >= a.seen.b - 1 && k.seen.b <= b.seen.t + 1);
-  const told = (v, code) => (code !== null && code !== undefined && Math.abs(code - v) > 1 && code >= 0 ? `${num(v)} (${num(code)} in the code)` : num(v));
+  const told = (v, code) => (code !== null && code !== undefined && Math.abs(code - v) > 1 && code >= 0 ? `${num(code)} (${num(v)} as seen)` : num(v));
   const inner = (n, pick) => { // gaps down inside a group that nothing painted holds together
     const all = []; const go = (k) => { if (!isGroup(k) || !k.rows) return; k.rows.forEach((q, i) => { if (i) all.push(q.seen.t - k.rows[i - 1].seen.b); }); k.rows.forEach((q) => q.length < 3 && q.forEach(go)); }; go(n);
     const real = all.filter((v) => v > 0); return real.length ? pick(...real) : null;
@@ -329,7 +329,7 @@ export const judge = ({ tree, width, page, view, flat }) => {
     const twin = kept.find((k) => alike(k) === alike(f)); if (twin) { if (!twin.also.some((q) => overlap(q, f.at)) && !overlap(twin.at, f.at)) twin.also.push(f.at); } else kept.push({ ...f, also: [] });
   }
   for (const f of kept) if (f.also.length) f.text += ` (and ${f.also.length} more like it)`;
-  const scale = new Map(); for (const g of gaps) { if (g.pushed || g.value < 0) continue; const key = `${g.meaning}|${g.relation}`, v = Math.round(g.value); const m = scale.get(key) ?? new Map(); m.set(v, (m.get(v) ?? 0) + 1); scale.set(key, m); }
+  const scale = new Map(); for (const g of gaps) { if (g.pushed || g.value < 0) continue; const key = `${g.meaning}|${g.relation}`, v = Math.round(g.code > 0 ? g.code : g.value); const m = scale.get(key) ?? new Map(); m.set(v, (m.get(v) ?? 0) + 1); scale.set(key, m); }
   return { faults: kept, notes: [...new Set(notes)], gaps, scale: [...scale].map(([k, m]) => ({ meaning: k.split("|")[0], relation: k.split("|")[1], values: [...m].sort((a, b) => b[1] - a[1]) })) };
 };
 
@@ -400,7 +400,7 @@ export const browser = async () => {
     const verdict = judge(got), [ox, oy] = got.origin, m = 8, part = inside ? [Math.max(0, ox - m), Math.max(0, oy - m), got.width * got.unit + 2 * m, got.height * got.unit + 2 * m] : null;
     if (plain) await shot(plain, part ?? [0, 0, width, Math.min(await eva("document.documentElement.scrollHeight"), 6000)]);
     if (draw) {
-      const bars = verdict.gaps.filter((g) => !g.pushed && g.value >= 1).map((g) => [g.at, MEANING[g.meaning][0], num(g.value), g.way]), rings = verdict.faults.flatMap((f, i) => [f.at, ...f.also].map((q) => [q, i + 1]));
+      const bars = verdict.gaps.filter((g) => !g.pushed && g.value >= 1).map((g) => [g.at, MEANING[g.meaning][0], num(g.code > 0 ? g.code : g.value), g.way]), rings = verdict.faults.flatMap((f, i) => [f.at, ...f.also].map((q) => [q, i + 1]));
       const full = await eva(`(${DRAW})(${JSON.stringify(bars)},${JSON.stringify(rings)},${got.unit},${JSON.stringify(got.origin)},${JSON.stringify(inside || !legend ? null : Object.values(MEANING))})`);
       await shot(draw, part ?? [0, 0, width, Math.min(full[1], 6000)]);
     }
@@ -411,7 +411,7 @@ export const browser = async () => {
 };
 
 export const report = ({ faults, notes, scale }) => {
-  const out = ["What each distance means here, and how often:"]; const wide = Math.max(...scale.map((s) => s.relation.length), 10);
+  const out = ["What each distance means here, and how often (the gap in the code; as seen where there is none):"]; const wide = Math.max(...scale.map((s) => s.relation.length), 10);
   for (const m of Object.keys(MEANING)) for (const s of scale.filter((q) => q.meaning === m)) out.push(`  ${m.padEnd(9)}${s.relation.padEnd(wide + 2)}${s.values.slice(0, 7).map(([v, n]) => `${v}${n > 1 ? ` ×${n}` : ""}`).join(", ")}${s.values.length > 7 ? `, and ${s.values.length - 7} more` : ""}`);
   out.push(faults.length ? "\nDoesn't fit its meaning, what matters most first:" : "\nDoesn't fit its meaning: nothing");
   faults.forEach((f, i) => out.push(`  ${String(i + 1).padStart(2)}  ${f.matters.padEnd(16)}${f.text}`));
