@@ -17,12 +17,12 @@ instead of offering you a new design.
 | **States** | what stays on screen doesn't jump when something else changes |
 | **Contrast** | words and symbols can be read on what is really behind them |
 
-It works from a screenshot, so it doesn't matter what the interface is built with.
+It works from a picture, and your agent takes that picture itself: from localhost, a Figma frame or a running app.
 
 ### See what changed
 
-It builds a page that compares today with new. Drag between the two, turn the guides on or off, and read what was off
-and by how much. It's one HTML file you can open or send.
+It builds an HTML page where you can review before and after. Drag between the two, turn the guides on or off, and read what was off
+and by how much. It's one file you can open or send.
 
 <p align="center"><img src="media/report.gif" width="880" alt="The comparison page: a slider moves between today and new, with the measured guides on top"></p>
 
@@ -45,9 +45,9 @@ The measuring scripts need Python 3.9 or later and Pillow: `pip install pillow`
 
 ## Use
 
-Give your agent a screenshot, or let it take one, and say what you see:
+Use it with your agent. Say where the interface is and what you see:
 
-> This button looks off. Measure it, fix it, and show me the comparison.
+> The save button on localhost:3000 looks off. Measure it, fix it, and show me before and after.
 
 To try the comparison page without an agent:
 

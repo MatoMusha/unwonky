@@ -58,6 +58,15 @@ From the running product, at 2 pixels a point or more: a simulator, a browser at
 test build. Not a mock-up and not a phone photo. Take the state the person complained about, in light and dark.
 For rule 14 take each state in turn; for 16 the shortest and the longest content. If no picture can be made, read the numbers in the code, and say that they were read and not measured.
 
+Take it yourself; don't ask the person for a screenshot when you can reach the interface:
+
+- **Localhost or any page:** a browser at device scale 8. With Playwright, `deviceScaleFactor: 8`. With Chrome alone:
+  `chrome --headless=new --hide-scrollbars --window-size=500,300 --force-device-scale-factor=8 --screenshot=today.png http://localhost:3000`
+- **Figma:** export the frame as PNG through the Figma tools you have, at the largest scale they allow, and set `scale` to
+  that number. A screenshot tool may give 1 pixel a point whatever you ask for: check the size of the file. A shadow makes
+  the picture larger than the frame. Compare with the sizes Figma itself gives.
+- **An app:** its simulator, or a screenshot of the running window.
+
 ### 2. Enlarge and look
 
 ```
