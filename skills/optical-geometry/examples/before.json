@@ -1,0 +1,9 @@
+{
+  "picture": "before.png",
+  "scale": 16,
+  "shapes": [
+    {"name": "button", "at": [105, 26]},
+    {"name": "badge", "at": [37.5, 27], "in": "button", "ends": "left"},
+    {"name": "word", "ink": [55, 18, 45, 17], "in": "button"}
+  ]
+}

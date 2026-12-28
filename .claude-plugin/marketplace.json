@@ -1,0 +1,13 @@
+{
+  "name": "unwonky",
+  "owner": { "name": "Matias Musha" },
+  "metadata": { "description": "Skills that fix what looks off in an interface." },
+  "plugins": [
+    {
+      "name": "unwonky",
+      "source": "./",
+      "description": "Measures curves, insets, gaps and alignment at 8 times the size and fixes them in place.",
+      "license": "MIT"
+    }
+  ]
+}

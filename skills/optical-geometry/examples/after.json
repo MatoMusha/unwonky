@@ -1,0 +1,9 @@
+{
+  "picture": "after.png",
+  "scale": 16,
+  "shapes": [
+    {"name": "button", "at": [80, 26]},
+    {"name": "badge", "at": [25.5, 26], "in": "button", "ends": "left"},
+    {"name": "word", "ink": [43, 17, 33, 18], "in": "button"}
+  ]
+}

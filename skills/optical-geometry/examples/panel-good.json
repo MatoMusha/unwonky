@@ -1,0 +1,39 @@
+{
+ "picture": "panel-good.png",
+ "scale": 8,
+ "limit": 0.5,
+ "shapes": [
+  {"name": "panel", "at": [150, 20]},
+  {"name": "title", "ink": [28, 28, 80, 22], "in": "panel"},
+  {"name": "line", "ink": [26, 49, 110, 17], "in": "panel"},
+  {"name": "icon 1", "at": [40, 92], "curves": false},
+  {"name": "icon 2", "at": [40, 122], "curves": false},
+  {"name": "Pictures", "ink": [55, 83, 60, 17]},
+  {"name": "Mail", "ink": [55, 113, 60, 17]},
+  {"name": "45 %", "ink": [230, 83, 45, 17]},
+  {"name": "8 %", "ink": [230, 113, 45, 17]},
+  {"name": "button", "at": [30, 186], "ends": "corner", "in": "panel"}
+ ],
+ "lines": [
+  {"on": "left", "names": ["title", "line", "icon 1", "icon 2"], "limit": 1.25},
+  {"on": "base", "names": ["Pictures", "45 %"]},
+  {"on": "base", "names": ["Mail", "8 %"]},
+  {"on": "seen", "names": ["icon 1", "Pictures"]},
+  {"on": "right", "names": ["45 %", "8 %"]}
+ ],
+ "groups": [
+  {"way": "down", "of": [["title", "line"], ["icon 1", "icon 2"]]}
+ ],
+ "contrast": [
+  {"name": "title"},
+  {"name": "line"},
+  {"name": "icon 1", "on": "panel", "want": 3}
+ ],
+ "same": [
+  {"names": ["icon 1", "icon 2"], "of": ["w", "h", "r"]}
+ ],
+ "click": {
+  "least": 28,
+  "areas": {"button": [18, 170, 264, 32]}
+ }
+}
