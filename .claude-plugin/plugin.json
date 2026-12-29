@@ -1,7 +1,7 @@
 {
   "name": "unwonky",
   "description": "Skills that fix what looks off in an interface: optical-geometry makes curves, insets and alignment exact; spacing sets margins and distances that say what belongs together, on a grid of 4.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": { "name": "Matias Musha" },
   "homepage": "https://github.com/MatoMusha/unwonky",
   "repository": "https://github.com/MatoMusha/unwonky",

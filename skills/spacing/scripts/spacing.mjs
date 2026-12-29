@@ -277,8 +277,10 @@ export const judge = ({ tree, cells = [], width, page, view, flat }) => {
     // Filled pieces stand nearer to the edge than words: two margins, each with its own meaning.
     const filled = all.filter((k) => k.kind === "surface" || k.kind === "field"), said = all.filter((k) => !filled.includes(k));
     if (filled.length && said.length) { const w = { l: end("l", 1, said), r: end("r", -1, said) }, f = { l: end("l", 1, filled), r: end("r", -1, filled) }; if (w.l.code - f.l.code > 2) { ends.fill = { ...f, at: join(filled.map((k) => k.seen)) }; ends.l = w.l; ends.r = w.r; ends.said = join(said.map((k) => k.seen)); } }
+    // Centred in the whole room, with no margin of its own in the code: nothing to print, the middle is what holds it.
+    for (const [side, other] of [["l", "r"], ["t", "b"]]) if (Math.abs(ends[side].code) < 1 && Math.abs(ends[other].code) < 1 && ends[side].seen > 4 && ends[other].seen > 4) ends[side].open = ends[other].open = true;
     const fills = all.some((k) => (k.kind === "words" ? k.fills : wide(k) > wide(n) * 0.5));
-    ends.r.open = !fills && ends.r.code > ends.l.code * 1.15 + 1; ends.b.open = !n.hugs && !flat && ends.b.code > ends.t.code * 1.15 + 1;
+    ends.r.open ||= !fills && ends.r.code > ends.l.code * 1.15 + 1; ends.b.open ||= !n.hugs && !flat && ends.b.code > ends.t.code * 1.15 + 1;
     return { kind: sort(n), n, name: n.name, sign: n.sign, ...ends };
   };
   const shown = (e) => (flat ? e.seen : Math.abs(e.code - Math.round(e.code)) < 0.6 ? Math.round(e.code) : e.code);
@@ -291,7 +293,7 @@ export const judge = ({ tree, cells = [], width, page, view, flat }) => {
   /** Left and right are one number. */
   const sides = (m, n) => {
     const { l, r } = m, end = (e) => (e.piece.kind === "words" ? "words" : e.piece.button || e.piece.kind === "check" || e.piece.kind === "icon" ? "sign" : "shape");
-    if (r.open || l.code < 0 || r.code < 0 || end(l) !== end(r) || flat && r.seen > l.seen) return; // an icon or a ✕ at one end brings air of its own
+    if (l.open || r.open || l.code < 0 || r.code < 0 || end(l) !== end(r) || flat && r.seen > l.seen) return; // an icon or a ✕ at one end brings air of its own
     if (r.code < l.code && r.piece.kind === "words" && r.seen >= l.code - 3) return; // words that never come near the right edge
     if (n.button && n.up?.rows?.some((q) => q.includes(n) && q.some((k) => k !== n && (Math.abs(k.seen.l - n.seen.r) < 2 || Math.abs(n.seen.l - k.seen.r) < 2)))) return; // one half of a joined button
     const a = shown(l), b = shown(r), lo = Math.min(a, b), hi = Math.max(a, b); if (hi - lo <= 3 || hi < lo * 1.2 || hi > 80) return;
@@ -481,7 +483,7 @@ export const report = ({ faults, notes, scale, margins = [] }) => {
   for (const m of Object.keys(MEANING)) for (const s of scale.filter((q) => q.meaning === m)) out.push(`  ${m.padEnd(9)}${s.relation.padEnd(wide + 2)}${s.values.slice(0, 7).map(([v, n]) => `${v}${n > 1 ? ` ×${n}` : ""}`).join(", ")}${s.values.length > 7 ? `, and ${s.values.length - 7} more` : ""}`);
   const order = ["page", "dialog", "card", "notice", "popover", "sidebar", "toolbar", "row", "cell", "field", "button", "badge"];
   if (margins.length) {
-    out.push("\nMargins, from content to edge (left / right, top / bottom; – where the content doesn't reach):");
+    out.push("\nMargins, from content to edge (left / right, top / bottom; – where the content is centred or doesn't reach):");
     for (const kind of order) { const q = margins.filter((m) => m.kind === kind).sort((a, b) => b.times - a.times); for (const m of q.slice(0, 6)) out.push(`  ${kind.padEnd(9)}${`${m.left} / ${m.right}`.padEnd(13)}${`${m.top} / ${m.bottom}`.padEnd(13)}${m.times > 1 ? `×${m.times}  ` : ""}${m.first}${m.filled ? `, its filled pieces ${m.filled}` : ""}`); if (q.length > 6) out.push(`  ${kind.padEnd(9)}and ${q.length - 6} more`); }
   }
   out.push(faults.length ? "\nDoesn't fit its meaning, what matters most first:" : "\nDoesn't fit its meaning: nothing");

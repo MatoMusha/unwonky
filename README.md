@@ -55,7 +55,7 @@ title and body), on a grid of 4, and a script that finds those that say somethin
 ```
 $ node scripts/spacing.mjs examples/order-off.html --draw rhythm.png
 
-Margins, from content to edge (left / right, top / bottom; – where the content doesn't reach):
+Margins, from content to edge (left / right, top / bottom; – where the content is centred or doesn't reach):
   card     20 / 8       16 / 8       div “Pay for the bicycle? The re…”, its filled pieces 8 / 8
   card     28 / 12      16 / 16      div “Open until six Ring the bel…”
   button   16 / 16      8 / 8        ×2  button “Pay €64”
