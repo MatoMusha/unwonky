@@ -1,10 +1,10 @@
 {
   "name": "unwonky",
-  "description": "Skills that fix what looks off in an interface. First one: optical-geometry, which reads curves, insets, gaps and alignment from the code or the SVG, checks them in a picture and fixes them in place.",
-  "version": "0.2.0",
+  "description": "Skills that fix what looks off in an interface: optical-geometry makes curves, insets and alignment exact; spacing sets margins and distances that say what belongs together, on a grid of 4.",
+  "version": "0.3.0",
   "author": { "name": "Matias Musha" },
   "homepage": "https://github.com/MatoMusha/unwonky",
   "repository": "https://github.com/MatoMusha/unwonky",
   "license": "MIT",
-  "keywords": ["design", "ui", "alignment", "spacing", "border-radius", "contrast", "design-review"]
+  "keywords": ["design", "ui", "alignment", "spacing", "margins", "layout", "border-radius", "contrast", "design-review"]
 }

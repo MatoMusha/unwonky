@@ -24,7 +24,8 @@ where it is, and only then talk about a new design.
 4. **Whole points.** At the standard size, heights, insets and gaps are whole points. Halves land between pixels, and
    the half goes to one side.
 5. **One distance, one meaning.** Write down what each step means (inside a piece, between pieces, piece to container,
-   text to edge) and use the same number wherever the meaning is the same.
+   text to edge) and use the same number wherever the meaning is the same. Which number suits which
+   margin and which pair of elements: the skill `spacing`.
 6. **Something lines up.** Every edge or centre shares a line with something of its parent or its neighbour. Near
    misses of 1 to 6 points are worse than a clear difference.
 7. **Centre what is seen, not the box.** Capitals and digits by their cap height, lower-case-only labels by their

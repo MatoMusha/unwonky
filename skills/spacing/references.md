@@ -27,6 +27,9 @@ order: pair, then kin, then block, then section.
 |---|---|---|
 | card and card | at most 8, 12, or 16 | 12 to 16. 8 is right when the cards are one list. |
 | page margin | 16, then 24 | the same; only two give numbers, so "common". |
+| card margin | 16 | 16; 20 where filled buttons stand 8 from the edge, so that their words and the card's begin on one line. |
+| input's sides | 16 | 12 for a field 28 to 36 high, 16 from 40. |
+| cell's sides | 6 | 12, 8 in dense tables. |
 | words and their buttons | 8 or less, 24, 48 | 16. Under the card's other gaps, the button sticks to the last line; 48 is for a long form. |
 | sides of a button | 12, 12 to 24, 24 | 12 to 16 for a button 28 to 36 high. 24 goes with 40 high and round ends. |
 | title and body | 8, 12, 16 | 8 in a card, 16 in a dialog. It only has to be less than the gaps below. |
@@ -38,13 +41,19 @@ order: pair, then kin, then block, then section.
 The factor 1.5 between inside and outside is ours. All sources give the direction, none a number. Most of their own pairs lie at
 1.5 to 3 (4 and 16, 8 and 24, 16 and 24).
 
-## How good the script is
+## How good the script is: hints, not verdicts
 
-On its own examples it finds every planted fault and says nothing about the right ones. We tried it on ten well-made public pages
-(documentation, a shop's developer pages, a product page, an encyclopedia): 3,521 distances, 15 lines of finds. Seven were right by
-the rules and visible, six were false, two we didn't check by eye. False ones came from a line of words with a raised
-note number, a divider drawn as a gap, a marked row that keeps its neighbours' left edge, and parts of a decorative picture.
-Five of the pages were used while the script was made; the other five gave five lines, one of them right.
+On its own examples it finds every planted fault and says nothing about the right ones. On fifteen well-made public pages
+(documentation, developer pages, a product page, an encyclopedia, articles) it read 5,135 distances and margins and gave 28 finds:
+
+| | Finds | Right by the rules, and visible | False | Not checked by eye |
+|---|---|---|---|---|
+| ten pages it was improved on | 18 | 7 | 9 | 2 |
+| five pages it had never seen | 10 | 7 | 1 | 2 |
+
+False ones came from a line of words with a raised note number, a divider drawn as a gap, a marked row that keeps its neighbours' left
+edge, a list inside a list, and most of all pictures of an app built from real words. Fifteen pages are few: read each find
+as a question, look at the place, and drop what is on purpose.
 
 It doesn't see: what lies on a canvas, what is grouped by colour alone, whether a wide gap in a row is meant, or if a surface should
-exist at all.
+exist at all. It reads one page at a time: the same card on two pages you compare yourself, from the margins it prints.

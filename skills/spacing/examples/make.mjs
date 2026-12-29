@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Draws the five example screens, each right and with faults: the words and pieces are the same, only distances differ. */
+/* Draws the seven example screens, each right and with faults: the words and pieces are the same, only distances differ. */
 import fs from "node:fs";
 import path from "node:path";
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -38,6 +38,16 @@ const screens = {
     css: `main{width:560px;padding:24px}.m{max-width:360px;background:var(--pane);border-radius:16px;padding:8px 12px}.m+.m{margin-top:4px}.me{margin-left:auto;background:var(--main);color:var(--on);width:fit-content}.t{margin-top:24px}h2{margin-bottom:16px}.w{display:flex;gap:8px;margin-top:32px}.w input{flex:1}`,
     html: `<main><h2>Ida Holm</h2><div class="t"><p class="m">Is the hall free on Saturday?</p><p class="m">We need it from ten until four, with forty chairs.</p></div><div class="t"><p class="m me">Yes, all day.</p><p class="m me">I can put the chairs out on Friday.</p></div><div class="t"><p class="m">Perfect, thank you.</p><p class="m">See you then!</p></div><div class="w"><input type="text" aria-label="Message" placeholder="Message"><button class="main">Send</button></div></main>`,
     off: `.m{padding:10px 4px}.t{margin-top:14px}.m+.m{margin-top:14px}`,
+  },
+  order: { // margins of a card: one number at the sides, the same air above and below, a filled button nearer than words
+    css: `main{padding:32px}.card{width:340px;background:var(--pane);border-radius:20px;padding:16px 0 8px}.card>*{margin:0 20px}.card p{margin-top:4px;color:var(--quiet)}.card dl{margin-top:12px;display:grid;gap:8px}.card dl div{display:flex;justify-content:space-between}.card .do{margin:16px 8px 0;display:grid;gap:8px}.do button{border-radius:12px;background:var(--bg)}.do .main{background:var(--main)}.note{width:340px;margin-top:24px;background:var(--pane);border-radius:16px;padding:16px 20px}.note p{margin-top:4px}`,
+    html: `<main><div class="card"><h2>Pay for the bicycle?</h2><p>The repair is done, you can fetch it today.</p><dl><div><dt>Brakes</dt><dd>€48</dd></div><div><dt>Chain</dt><dd>€16</dd></div></dl><div class="do"><button class="main">Pay €64</button><button>Not now</button></div></div><div class="note"><h2>Open until six</h2><p>Ring the bell at the side door if nobody is there.</p></div></main>`,
+    off: `.card h2,.card p,.card dl{margin-right:8px}.note{padding:16px 12px 16px 28px}`,
+  },
+  account: { // margins of a page: every part begins on one line, and cards of one kind hold their words alike
+    css: `main{width:640px;padding:32px 24px}h1{margin-bottom:24px}section+section{margin-top:32px}section p{margin-top:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}.box{background:var(--pane);border-radius:16px;padding:16px}`,
+    html: `<main><h1>Your account</h1><section><h2>Name</h2><p>Lena Ortiz, shown to everybody in the choir.</p></section><section><h2>Letters</h2><p>One a month, with the dates of the next evenings.</p></section><section><h2>Voice</h2><p>Alto, since the spring concert.</p></section><div class="two"><div class="box"><h2>Leave the choir</h2><p>Your notes stay with the others.</p></div><div class="box"><h2>Take a break</h2><p>We keep your place until summer.</p></div></div></main>`,
+    off: `section:nth-of-type(2){padding-left:12px}.box+.box{padding:16px 8px}`,
   },
 };
 for (const [name, s] of Object.entries(screens)) for (const kind of ["right", "off"])

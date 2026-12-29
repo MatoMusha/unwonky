@@ -30,6 +30,7 @@ a mistake.
 1.5 is clear, 2 is calm. Space is counted from what is seen: baseline to the next capitals, or edge to edge.
 *Right:* 8 from title to its line, 20 to the rows, 10 between the rows. *Wrong:* 8, 12, 10.
 *Not a fault:* things joined by a shared fill; the fill does the grouping.
+*More:* the skill `spacing` finds the groups of a whole page by itself and has a number for each margin and each pair of elements.
 
 ## 12. One thing first
 

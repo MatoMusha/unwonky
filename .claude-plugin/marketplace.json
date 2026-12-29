@@ -6,7 +6,7 @@
     {
       "name": "unwonky",
       "source": "./",
-      "description": "Reads curves, insets, gaps and alignment from the code or the SVG, checks them in a picture and fixes them in place.",
+      "description": "Two skills. optical-geometry: curves, insets and alignment, read from the code, checked in a picture, fixed in place. spacing: margins and distances that say what belongs together, on a grid of 4.",
       "license": "MIT"
     }
   ]
